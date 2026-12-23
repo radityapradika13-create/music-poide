@@ -1,0 +1,73 @@
+name: Build POIDE STUDIO APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout build configuration
+        uses: actions/checkout@v4
+
+      - name: Checkout MusicStudioApp source
+        uses: actions/checkout@v4
+        with:
+          repository: radityapradika13-create/MusicStudioApp
+          ref: main
+          path: app-source
+
+      - name: Apply POIDE green glass palette
+        working-directory: app-source
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("app/src/main/res/values/colors.xml")
+          s = p.read_text()
+          replacements = {
+            "#0D0D1A":"#10170F", "#1A1A2E":"#202B1B", "#252540":"#304126",
+            "#F0F0FF":"#F4FFFC", "#8888AA":"#B9C9B4",
+            "#BB86FC":"#C3E956", "#33BB86FC":"#44C3E956",
+            "#03DAC6":"#B2FEE7", "#FFD700":"#D5F58A",
+            "#69F0AE":"#A8D85A", "#FF6B6B":"#FF7777",
+            "#666688":"#A6B49A", "#3700B3":"#4D7111",
+            "#000000":"#17210F", "#CF6679":"#FF7777"
+          }
+          for old, new in replacements.items():
+              s = s.replace(old, new)
+          s += '\n<!-- POIDE STUDIO green liquid-glass palette -->\n'
+          s = s.replace('</resources>', '    <color name="glass_white">#35F4FFFC</color>\n    <color name="olive_green">#4D7111</color>\n    <color name="lime_glow">#C3E956</color>\n    <color name="mint_ice">#B2FEE7</color>\n</resources>')
+          p.write_text(s)
+          strings = Path("app/src/main/res/values/strings.xml")
+          if strings.exists():
+              import re
+              t = strings.read_text()
+              t = re.sub(r'(<string name="app_name">).*?(</string>)', r'\1POIDE STUDIO\2', t, count=1)
+              strings.write_text(t)
+          PY
+          chmod +x ./gradlew
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+          cache-dependency-path: app-source/**/*.gradle*
+
+      - name: Build debug APK
+        working-directory: app-source
+        run: ./gradlew assembleDebug --stacktrace
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: POIDE-STUDIO-debug
+          path: app-source/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
