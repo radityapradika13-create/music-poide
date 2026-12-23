@@ -98,22 +98,20 @@ jobs:
               "import androidx.appcompat.app.AppCompatActivity",
               "import androidx.appcompat.app.AppCompatActivity\\nimport androidx.appcompat.app.AlertDialog\\nimport java.io.File"
           )
-          needle = """        super.onCreate(savedInstanceState)
-          binding = ActivityMainBinding.inflate(layoutInflater)"""
-          replacement = """        super.onCreate(savedInstanceState)
-          val crashReport = File(filesDir, "poide_startup_crash.txt")
-          if (crashReport.exists()) {
-              val report = runCatching { crashReport.readText() }.getOrDefault("Crash report could not be read.")
-              crashReport.delete()
-              AlertDialog.Builder(this)
-                  .setTitle("POIDE STUDIO - Laporan error")
-                  .setMessage(report.take(6000))
-                  .setPositiveButton("Tutup") { _, _ -> finish() }
-                  .setCancelable(false)
-                  .show()
-              return
-          }
-          binding = ActivityMainBinding.inflate(layoutInflater)"""
+          needle = "super.onCreate(savedInstanceState)"
+          replacement = """super.onCreate(savedInstanceState)
+                  val crashReport = File(filesDir, "poide_startup_crash.txt")
+                  if (crashReport.exists()) {
+                      val report = runCatching { crashReport.readText() }.getOrDefault("Crash report could not be read.")
+                      crashReport.delete()
+                      AlertDialog.Builder(this)
+                          .setTitle("POIDE STUDIO - Laporan error")
+                          .setMessage(report.take(6000))
+                          .setPositiveButton("Tutup") { _, _ -> finish() }
+                          .setCancelable(false)
+                          .show()
+                      return
+                  }"""
           if needle not in text:
               raise SystemExit("MainActivity insertion point not found")
           activity.write_text(text.replace(needle, replacement, 1))
