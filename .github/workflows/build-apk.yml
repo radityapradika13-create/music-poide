@@ -44,6 +44,16 @@ jobs:
           s += '\n<!-- POIDE STUDIO green liquid-glass palette -->\n'
           s = s.replace('</resources>', '    <color name="glass_white">#35F4FFFC</color>\n    <color name="olive_green">#4D7111</color>\n    <color name="lime_glow">#C3E956</color>\n    <color name="mint_ice">#B2FEE7</color>\n</resources>')
           p.write_text(s)
+          # Fix included lyrics layout: an <include> needs a real root view, not <merge>.
+          lyrics = Path("app/src/main/res/layout/section_lyrics.xml")
+          if lyrics.exists():
+              xml = lyrics.read_text()
+              xml = xml.replace(
+                  '<merge xmlns:android="http://schemas.android.com/apk/res/android">',
+                  '<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"\\n    android:layout_width="match_parent"\\n    android:layout_height="wrap_content"\\n    android:orientation="vertical">'
+              )
+              xml = xml.replace('</merge>', '</LinearLayout>')
+              lyrics.write_text(xml)
           strings = Path("app/src/main/res/values/strings.xml")
           if strings.exists():
               import re
