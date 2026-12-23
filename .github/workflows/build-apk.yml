@@ -96,7 +96,7 @@ jobs:
           text = activity.read_text()
           text = text.replace(
               "import androidx.appcompat.app.AppCompatActivity",
-              "import androidx.appcompat.app.AppCompatActivity\\nimport androidx.appcompat.app.AlertDialog\\nimport java.io.File"
+              "import androidx.appcompat.app.AppCompatActivity\nimport androidx.appcompat.app.AlertDialog\nimport java.io.File"
           )
           needle = "super.onCreate(savedInstanceState)"
           replacement = """super.onCreate(savedInstanceState)
